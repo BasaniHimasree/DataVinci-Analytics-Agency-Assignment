@@ -1,0 +1,184 @@
+import {Component} from 'react'
+import './index.css'
+
+const data = {
+  fruits: ['Apple', 'Banana', 'Mango', 'Muskmelon'],
+  vegetables: ['Carrot', 'Potato', 'Beetroot', 'Tomato'],
+}
+
+class NestedCheckbox extends Component {
+  state = {
+    checkedItems: {
+      fruits: [],
+      vegetables: [],
+    },
+  }
+
+  // store DOM elements directly
+  fruitsCheckbox = null
+
+  vegetablesCheckbox = null
+
+  componentDidUpdate() {
+    const {checkedItems} = this.state
+
+    if (this.fruitsCheckbox) {
+      this.fruitsCheckbox.indeterminate =
+        checkedItems.fruits.length > 0 &&
+        checkedItems.fruits.length < data.fruits.length
+    }
+
+    if (this.vegetablesCheckbox) {
+      this.vegetablesCheckbox.indeterminate =
+        checkedItems.vegetables.length > 0 &&
+        checkedItems.vegetables.length < data.vegetables.length
+    }
+  }
+
+  handleSelectAll = event => {
+    if (event.target.checked) {
+      this.setState({
+        checkedItems: {
+          fruits: [...data.fruits],
+          vegetables: [...data.vegetables],
+        },
+      })
+    } else {
+      this.setState({checkedItems: {fruits: [], vegetables: []}})
+    }
+  }
+
+  handleGroupChange = (group, e) => {
+    if (e.target.checked) {
+      this.setState(prevState => ({
+        checkedItems: {
+          ...prevState.checkedItems,
+          [group]: [...data[group]],
+        },
+      }))
+    } else {
+      this.setState(prevState => ({
+        checkedItems: {
+          ...prevState.checkedItems,
+          [group]: [],
+        },
+      }))
+    }
+  }
+
+  handleItemChange = (group, item, e) => {
+    this.setState(prevState => {
+      const newGroup = e.target.checked
+        ? [...prevState.checkedItems[group], item]
+        : prevState.checkedItems[group].filter(i => i !== item)
+
+      return {
+        checkedItems: {
+          ...prevState.checkedItems,
+          [group]: newGroup,
+        },
+      }
+    })
+  }
+
+  render() {
+    const {checkedItems} = this.state
+
+    const isAllSelected =
+      checkedItems.fruits.length === data.fruits.length &&
+      checkedItems.vegetables.length === data.vegetables.length
+
+    return (
+      <div className="container">
+        <h1 className="heading">Nested Checkbox</h1>
+        <div>
+          <div>
+            <label className="paragraph">
+              <input
+                type="checkbox"
+                checked={isAllSelected}
+                onChange={this.handleSelectAll}
+                className="checkbox"
+              />
+              Select All
+            </label>
+
+            <div>
+              <div>
+                <label className="paragraph">
+                  <input
+                    type="checkbox"
+                    className="checkbox"
+                    checked={checkedItems.fruits.length === data.fruits.length}
+                    ref={el => {
+                      this.fruitsCheckbox = el
+                    }}
+                    onChange={e => this.handleGroupChange('fruits', e)}
+                  />
+                  Fruits
+                </label>
+                <div style={{marginLeft: '20px'}}>
+                  {data.fruits.map(fruit => (
+                    <label
+                      key={fruit}
+                      style={{display: 'block'}}
+                      className="paragraph"
+                    >
+                      <input
+                        type="checkbox"
+                        className="checkbox"
+                        checked={checkedItems.fruits.includes(fruit)}
+                        onChange={e =>
+                          this.handleItemChange('fruits', fruit, e)
+                        }
+                      />
+                      {fruit}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{marginTop: '10px'}}>
+                <label className="paragraph">
+                  <input
+                    type="checkbox"
+                    className="checkbox"
+                    checked={
+                      checkedItems.vegetables.length === data.vegetables.length
+                    }
+                    ref={el => {
+                      this.vegetablesCheckbox = el
+                    }}
+                    onChange={this.handleVegetablesChange}
+                  />
+                  Vegetables
+                </label>
+                <div style={{marginLeft: '20px'}}>
+                  {data.vegetables.map(veg => (
+                    <label
+                      key={veg}
+                      style={{display: 'block'}}
+                      className="paragraph"
+                    >
+                      <input
+                        type="checkbox"
+                        className="checkbox"
+                        checked={checkedItems.vegetables.includes(veg)}
+                        onChange={e =>
+                          this.handleItemChange('vegetables', veg, e)
+                        }
+                      />
+                      {veg}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+}
+
+export default NestedCheckbox
