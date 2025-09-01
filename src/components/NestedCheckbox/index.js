@@ -14,24 +14,38 @@ class NestedCheckbox extends Component {
     },
   }
 
-  // store DOM elements directly
+  // refs
   fruitsCheckbox = null
 
   vegetablesCheckbox = null
 
+  selectAllCheckbox = null
+
   componentDidUpdate() {
     const {checkedItems} = this.state
 
+    // Fruits indeterminate
     if (this.fruitsCheckbox) {
       this.fruitsCheckbox.indeterminate =
         checkedItems.fruits.length > 0 &&
         checkedItems.fruits.length < data.fruits.length
     }
 
+    // Vegetables indeterminate
     if (this.vegetablesCheckbox) {
       this.vegetablesCheckbox.indeterminate =
         checkedItems.vegetables.length > 0 &&
         checkedItems.vegetables.length < data.vegetables.length
+    }
+
+    // Select All indeterminate
+    if (this.selectAllCheckbox) {
+      const totalSelected =
+        checkedItems.fruits.length + checkedItems.vegetables.length
+      const totalItems = data.fruits.length + data.vegetables.length
+
+      this.selectAllCheckbox.indeterminate =
+        totalSelected > 0 && totalSelected < totalItems
     }
   }
 
@@ -93,10 +107,14 @@ class NestedCheckbox extends Component {
         <h1 className="heading">Nested Checkbox</h1>
         <div>
           <div>
+            {/* Select All */}
             <label className="paragraph">
               <input
                 type="checkbox"
                 checked={isAllSelected}
+                ref={el => {
+                  this.selectAllCheckbox = el
+                }}
                 onChange={this.handleSelectAll}
                 className="checkbox"
               />
@@ -104,6 +122,7 @@ class NestedCheckbox extends Component {
             </label>
 
             <div>
+              {/* Fruits */}
               <div>
                 <label className="paragraph">
                   <input
@@ -138,6 +157,7 @@ class NestedCheckbox extends Component {
                 </div>
               </div>
 
+              {/* Vegetables */}
               <div style={{marginTop: '10px'}}>
                 <label className="paragraph">
                   <input
@@ -149,7 +169,7 @@ class NestedCheckbox extends Component {
                     ref={el => {
                       this.vegetablesCheckbox = el
                     }}
-                    onChange={this.handleVegetablesChange}
+                    onChange={e => this.handleGroupChange('vegetables', e)}
                   />
                   Vegetables
                 </label>
